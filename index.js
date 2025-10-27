@@ -4,6 +4,7 @@ import {
   custom,
   defineChain,
   parseEther,
+  formatEther,
 } from "https://esm.sh/viem";
 import { contractAddress, abi } from "./constants.js";
 
@@ -76,5 +77,22 @@ async function getCurrentChain(client) {
   return currentChain;
 }
 
+async function getBalance() {
+  if (typeof window.ethereum !== "undefined") {
+    publicClient = createPublicClient({
+      transport: custom(window.ethereum),
+    });
+    console.log(publicClient);
+
+    const balance = await publicClient.getBalance({
+      address: contractAddress,
+    });
+    console.log(balance, "user balance", formatEther(balance));
+
+    balanceButton.innerHTML = `Current Balance ${formatEther(balance)}`;
+  }
+}
+
 connectButton.addEventListener("click", connect);
+balanceButton.addEventListener("click", getBalance);
 fundButton.addEventListener("click", fund);
