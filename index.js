@@ -11,6 +11,7 @@ import { contractAddress, abi } from "./constants.js";
 const connectButton = document.querySelector("#connectButton");
 const fundButton = document.querySelector("#fundButton");
 const balanceButton = document.querySelector("#balanceButton");
+const withdrawButton = document.querySelector("#withdrawButton");
 const ethAmountInput = document.querySelector("#ethAmount");
 
 let walletClient;
@@ -53,8 +54,7 @@ async function fund() {
       value: parseEther(ethAmount),
     });
 
-    const hash = await walletClient.writeContract(request);
-    console.log(hash);
+    await walletClient.writeContract(request);
   }
 }
 
@@ -77,17 +77,45 @@ async function getCurrentChain(client) {
   return currentChain;
 }
 
+async function withdraw() {
+  if (typeof window.ethereum !== "undefined") {
+    walletClient = createWalletClient({
+      transport: custom(window.ethereum),
+    });
+
+    const [connectedAccount] = await walletClient.requestAddresses();
+    const currentChain = await getCurrentChain(walletClient);
+
+    publicClient = createPublicClient({
+      transport: custom(window.ethereum),
+    });
+
+    const { request } = await publicClient.simulateContract({
+      address: contractAddress,
+      abi,
+      functionName: "withdraw",
+      account: connectedAccount,
+      chain: currentChain,
+    });
+
+    const hash = await walletClient.writeContract(request);
+    console.log(hash);
+
+    // Optional: Wait for transaction receipt
+    const receipt = await publicClient.waitForTransactionReceipt({ hash });
+    console.log("Withdraw completed:", receipt);
+  }
+}
+
 async function getBalance() {
   if (typeof window.ethereum !== "undefined") {
     publicClient = createPublicClient({
       transport: custom(window.ethereum),
     });
-    console.log(publicClient);
 
     const balance = await publicClient.getBalance({
       address: contractAddress,
     });
-    console.log(balance, "user balance", formatEther(balance));
 
     balanceButton.innerHTML = `Current Balance ${formatEther(balance)}`;
   }
@@ -95,4 +123,5 @@ async function getBalance() {
 
 connectButton.addEventListener("click", connect);
 balanceButton.addEventListener("click", getBalance);
+withdrawButton.addEventListener("click", withdraw);
 fundButton.addEventListener("click", fund);
