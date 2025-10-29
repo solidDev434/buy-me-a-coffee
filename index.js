@@ -13,6 +13,7 @@ const fundButton = document.querySelector("#fundButton");
 const balanceButton = document.querySelector("#balanceButton");
 const withdrawButton = document.querySelector("#withdrawButton");
 const ethAmountInput = document.querySelector("#ethAmount");
+const fundedAmountButton = document.querySelector("#fundingAmountButton");
 
 let walletClient;
 let publicClient;
@@ -121,7 +122,31 @@ async function getBalance() {
   }
 }
 
+async function getFundedAmount() {
+  if (typeof window.ethereum !== "undefined") {
+    walletClient = createWalletClient({
+      transport: custom(window.ethereum),
+    });
+
+    const [connectedAccount] = await walletClient.requestAddresses();
+
+    publicClient = createPublicClient({
+      transport: custom(window.ethereum),
+    });
+
+    const amount = await publicClient.readContract({
+      address: contractAddress,
+      abi,
+      functionName: "getAddressToAmountFunded",
+      args: [connectedAccount],
+    });
+
+    console.log(formatEther(amount), "ETH");
+  }
+}
+
 connectButton.addEventListener("click", connect);
 balanceButton.addEventListener("click", getBalance);
 withdrawButton.addEventListener("click", withdraw);
+fundedAmountButton.addEventListener("click", getFundedAmount);
 fundButton.addEventListener("click", fund);
