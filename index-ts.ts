@@ -13,8 +13,6 @@ import {
 import "viem/window";
 import { contractAddress, abi } from "./constants-ts";
 
-console.log("H!!!!");
-
 // Define DOM elements with proper typing
 const connectButton = document.querySelector(
   "#connectButton"
